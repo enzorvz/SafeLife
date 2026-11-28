@@ -616,7 +616,7 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
             @Override
             public void mouseClicked(MouseEvent e) {
                 if(e.getButton()==1){
-                    new CadastroCliente();
+                    new CadastroProduto();
                     home.dispose();
                 };
             }
