@@ -16,8 +16,12 @@ public class CategoriaDAO {
     }
 
     //CREATE OU C
-    public void registrarCliente(Cliente c) {
-       String sql = "";
+    public void criarCategoria(String nome) {
+
     }
+    public void alterarCategoria(String nome) {
+
+    }
+    public boolean removerCategoria(String nome){return true;};
 
 }

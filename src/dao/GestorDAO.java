@@ -2,8 +2,7 @@ package dao;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.stream.Stream;
+
 
 import controller.Gestor;
 import model.*;
@@ -11,14 +10,15 @@ import model.*;
 import javax.swing.*;
 
 public class GestorDAO {
-    private static  Connection conn;
+    private  Connection conn;
 
-    GestorDAO() throws SQLException {
-        conn= BancoDeDados.conectar();
+    public GestorDAO() throws SQLException {
+       conn =  BancoDeDados.conectar();
     }
-    public static void createGestor(Gestor g){
+    public  void createGestor(Gestor g){
+
         try {
-            String sql = "INSERT INTO gestor (nome,telefone,cpf,email,senha) VALUES (?,?,?,?,?); ";
+            String sql = "INSERT INTO gestor(nome,telefone,cpf,email,senha) VALUES (?,?,?,?,?);";
 
            PreparedStatement p= conn.prepareStatement(sql);
            p.setString(1,g.getNome());
@@ -33,7 +33,7 @@ public class GestorDAO {
 
         }
     }
-    public static ArrayList<Gestor> readGestor(){
+    public  ArrayList<Gestor> readGestor(){
         try { String sql = "SELECT * FROM gestor;";
         Statement p =   conn.createStatement();
         ResultSet rs = p.executeQuery(sql);
@@ -55,7 +55,7 @@ public class GestorDAO {
 
     }
 
-    public static void updateGestor(Gestor g){
+    public  void updateGestor(Gestor g){
         try {
             String sql = "UPDATE  gestor SET (nome=?,telefone=?,cpf=?,email=?,senha=?); ";
 

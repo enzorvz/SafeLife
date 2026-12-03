@@ -1,179 +1,188 @@
 package view;
-
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
-public class HomeRelatorio {
-    public HomeRelatorio(){
-
-          JFrame homeRelatorio =new JFrame("Tela do Relatorio");
-        //toolkit e basicamente para pegar as informaçao da interfase grafica
-        Dimension d =  Toolkit.getDefaultToolkit().getScreenSize();
-        homeRelatorio.setSize(d.width,d.height);
-        homeRelatorio.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        homeRelatorio.setLocationRelativeTo(null);
-
-        homeRelatorio.setLayout(new BorderLayout());
-        homeRelatorio.getContentPane().setBackground(Color.BLACK);
+public class HomeRelatorio extends JPanel {
 
 
-        JMenuBar rotbar = new JMenuBar();
-        rotbar.setBackground(new Color(53, 53, 53));
-        rotbar.setPreferredSize(new Dimension(d.width,40).getSize());
-        rotbar.setBorder(BorderFactory.createEmptyBorder(0,20,0,0));
 
-        JMenu arquivo = new JMenu("Arquivo");
-        arquivo.setForeground(Color.WHITE);
-        arquivo.setFont(new Font("arial",Font.PLAIN,13));
+    // Cada relatório da tela é um item deste enum.
+    // Assim não precisamos de "números mágicos" (1, 2, 3) para saber qual cartão é qual.
+    private enum Relatorio {
+        PRODUTOS("Produtos", "128 itens - 7 com estoque baixo", true, false),
+        CLIENTES("Clientes", "64 cadastrados - 3 novos na semana", true, true),
+        VENDAS("Vendas", "Em definição", false, false);
 
-        JMenu menuAjuda = new JMenu("Ajuda");
-        menuAjuda.setForeground(Color.WHITE);
-        menuAjuda.setFont(new Font("arial",Font.PLAIN,13));
+        final String nome;
+        final String descricao;
+        final boolean habilitado;
+        final boolean contornado; // true = botão só com borda colorida
 
+        Relatorio(String nome, String descricao, boolean habilitado, boolean contornado) {
+            this.nome = nome;
+            this.descricao = descricao;
+            this.habilitado = habilitado;
+            this.contornado = contornado;
+        }
+    }
 
-        JPanel partedecimadalogo=new JPanel();
-        partedecimadalogo.setPreferredSize(new Dimension(d.width, 50));
-        partedecimadalogo.setBackground(Color.BLACK);
-        partedecimadalogo.setLayout(new BorderLayout());
-        partedecimadalogo.setBorder(BorderFactory.createMatteBorder(0,0,1,0,new Color(53, 53, 53)));
+    public HomeRelatorio(TelaBase app) {
+        setLayout(new BorderLayout());
+        setBackground(app.FUNDO);
+        setBorder(BorderFactory.createEmptyBorder(25, 28, 24, 28));
 
-        ImageIcon imagemlogo = new ImageIcon(new ImageIcon("src/imagem/logo2.jpeg")
-                .getImage().getScaledInstance(200,200,1));
-        JLabel logo = new JLabel(imagemlogo);
-        logo.setBorder(BorderFactory.createEmptyBorder(23,0,0,0));
+        // Título da tela
+        add(app.titulo("Relatórios", "Selecione o relatório que deseja visualizar"),
+                BorderLayout.NORTH);
 
+        // Painel com os 3 cartões lado a lado (1 linha, 3 colunas, 18px entre eles)
+        JPanel cards = new JPanel(new GridLayout(1, 3, 18, 0));
+        cards.setOpaque(false);
+        cards.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
 
-        JLabel gestor=new JLabel("Gestor: Admin");
-        gestor.setBorder(BorderFactory.createMatteBorder(0,0,0,20,Color.black));
+        // Um cartão para cada item do enum
+        for (Relatorio r : Relatorio.values()) {
+            cards.add(criarCartao(app, r));
+        }
 
-        JPanel painelesquerdo =new JPanel();
-        painelesquerdo.setBackground(new Color(53, 53, 53));
-        painelesquerdo.setPreferredSize(new Dimension(250,d.height));
-        painelesquerdo.setLayout(new GridLayout(2,1));
-        painelesquerdo.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0,new Color(53, 53, 53)));
-        JMenuBar painelesquerdosuperior =new JMenuBar();
-        painelesquerdosuperior.setLayout(new GridLayout(7,1));
+        // Área principal: os cartões ficam no topo, sem esticar na vertical
+        JPanel area = new JPanel(new BorderLayout());
+        area.setOpaque(false);
+        area.add(cards, BorderLayout.NORTH);
 
-        painelesquerdosuperior.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0, new Color(53, 53, 53)));
+        add(area, BorderLayout.CENTER);
+    }
 
-        painelesquerdosuperior.setBackground(new Color(53, 53, 53));
-        JLabel inicio = new JLabel("Inicio");
-        inicio.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getButton()==1){
-                    new Home();
-                    homeRelatorio.dispose();
-                }}
-        });
-        inicio.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        inicio.setForeground(new Color(255,255,255,255));
+    // Cor de cada relatório
+    private Color corDe(TelaBase app, Relatorio r) {
+        switch (r) {
+            case PRODUTOS:
+                return app.VERMELHO;
+            case CLIENTES:
+                return new Color(40, 180, 75);
+            default:
+                return new Color(125, 125, 125);
+        }
+    }
 
-        JMenu produto = new JMenu("Produtos");
-        produto.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        produto.setForeground(new Color(255,255,255,255));
+    // Monta um cartão completo
+    private JPanel criarCartao(TelaBase app, Relatorio r) {
+        Color cor = corDe(app, r);
 
-        JMenuItem cadastrar = new JMenuItem("Cadastrar");
-        cadastrar.addActionListener(e->{
-            new CadastroProduto();
-            homeRelatorio.dispose();
-        });
-        produto.add(cadastrar);
+        JPanel painel = app.card();
+        painel.setLayout(new BoxLayout(painel, BoxLayout.Y_AXIS));
+        painel.setBorder(BorderFactory.createEmptyBorder(16, 12, 16, 12));
 
-        JMenuItem telasProdutos = new JMenuItem("Tela Produtos");
-        telasProdutos.addActionListener(e->{
-            new HomeProduto();
-            homeRelatorio.dispose();
-        });
-        produto.add(telasProdutos);
+        Icone icone = new Icone(cor, r);
 
-        JMenuItem pedirResEstoque = new JMenuItem("Pedir re-estoque");
-        pedirResEstoque.addActionListener(e->{
-            new ReEstoque();
-            homeRelatorio.dispose();
-        });
-        produto.add(pedirResEstoque);
+        JLabel titulo = app.texto(r.nome, 14, app.TEXTO, true);
+        JLabel subtitulo = app.texto(r.descricao, 11, app.CINZA, false);
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel perfil = new JLabel("Perfil");
-        perfil.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        perfil.setForeground(new Color(255,255,255,255));
-        perfil.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getButton()==1){
+        JButton botao = criarBotao(app, r, cor);
+        botao.setAlignmentX(Component.CENTER_ALIGNMENT);
+        botao.setMaximumSize(new Dimension(145, 34));
 
-                    System.out.println("adicionar logica depois");
-                }}
-        });
+        // Ordem vertical dos componentes dentro do cartão
+        painel.add(icone);
+        painel.add(Box.createVerticalStrut(6));
+        painel.add(titulo);
+        painel.add(Box.createVerticalStrut(5));
+        painel.add(subtitulo);
+        painel.add(Box.createVerticalStrut(16));
+        painel.add(botao);
 
-        JMenu clientes = new JMenu("Clientes");
-        clientes.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        clientes.setForeground(new Color(255,255,255,255));
+        return painel;
+    }
 
-        JMenuItem cadastrarCliente = new JMenuItem("Cadastrar");
-        cadastrarCliente.addActionListener(e->{
-            new CadastroCliente();
-            homeRelatorio.dispose();
-        });
-        clientes.add(cadastrarCliente);
+    // Cria o botão de acordo com o estado do relatório
+    private JButton criarBotao(TelaBase app, Relatorio r, Color cor) {
 
-        JMenuItem telasCliente = new JMenuItem("Tela Clientes");
-        telasCliente.addActionListener(e->{
-            new HomeCliente();
-            homeRelatorio.dispose();
-        });
-        clientes.add(telasCliente);
+        // Relatório ainda indisponível: botão cinza e desativado
+        if (!r.habilitado) {
+            JButton botao = app.neutro("Indisponível");
+            botao.setEnabled(false);
+            return botao;
+        }
 
+        JButton botao = app.vermelho("Ver relatório");
 
-        JMenu relatorio = new JMenu("->Relatorio");
-        relatorio.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        relatorio.setForeground(new Color(255,0,0,255));
+        // Estilo "contornado": fundo do painel, texto e borda na cor do relatório
+        if (r.contornado) {
+            botao.setBackground(app.PAINEL);
+            botao.setForeground(cor);
+            botao.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(cor),
+                    BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+        }
 
-        JMenuItem relatorioCliente = new JMenuItem("Clientes");
-        relatorioCliente.addActionListener(e->{
-            new RelatorioDoCliente();
-            homeRelatorio.dispose();
-        });
-        relatorio.add(relatorioCliente);
+        // Por enquanto só mostra uma mensagem (parte funcional vem depois)
+        botao.addActionListener(e ->
+                JOptionPane.showMessageDialog(
+                        app, "Relatório de " + r.nome.toLowerCase() + "."));
 
-        JMenuItem relatorioProduto = new JMenuItem("Produtos");
-        relatorioProduto.addActionListener(e->{
-            new RelatorioDoProduto();
-            homeRelatorio.dispose();
-        });
-        relatorio.add(relatorioProduto);
-        JMenuItem relatoriotela = new JMenuItem("Tela Relatorio");
-        /**relatorioProduto.addActionListener(e->{
-            new RelatorioDoProduto();
-            homeRelatorio.dispose();
-        });**/
+        return botao;
+    }
 
-        relatoriotela.setForeground(new Color(150,0,0,255));
-        relatorio.add(relatoriotela);
+    // Ícone desenhado à mão: círculo externo + desenho interno de cada relatório
+    private static class Icone extends JPanel {
 
+        private final Color cor;
+        private final Relatorio tipo;
 
-        JPanel painelesquerdoinferior =new JPanel();
-        painelesquerdoinferior.setBackground(new Color(53, 53, 53));
-        painelesquerdoinferior.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0, new Color(53, 53, 53)));
+        Icone(Color cor, Relatorio tipo) {
+            this.cor = cor;
+            this.tipo = tipo;
 
-        painelesquerdosuperior.add(inicio);
-        painelesquerdosuperior.add(produto);
-        painelesquerdosuperior.add(perfil);
-        painelesquerdosuperior.add(clientes);
-        painelesquerdosuperior.add(relatorio);
+            setOpaque(false);
+            setPreferredSize(new Dimension(40, 38));
+            setMaximumSize(new Dimension(40, 38));
+            setAlignmentX(Component.CENTER_ALIGNMENT);
+        }
 
-        painelesquerdo.add(painelesquerdosuperior);
-        painelesquerdo.add(painelesquerdoinferior);
-        partedecimadalogo.add(   logo, BorderLayout.CENTER);
-        partedecimadalogo.add(gestor,BorderLayout.EAST);
-        homeRelatorio.add(rotbar);
-        homeRelatorio.add(partedecimadalogo, BorderLayout.NORTH);
-        rotbar.add(arquivo);
-        rotbar.add(menuAjuda);
-        homeRelatorio.setJMenuBar(rotbar);
-        homeRelatorio.add(painelesquerdo,BorderLayout.WEST);
-        homeRelatorio.setVisible(true);
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+
+            // Copia o Graphics para não alterar o original do Swing
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(cor);
+                g2.setStroke(new BasicStroke(1.7f));
+
+                // Centraliza o desenho de 30x30 dentro do painel
+                int x = (getWidth() - 30) / 2;
+                int y = (getHeight() - 30) / 2;
+
+                g2.drawOval(x, y, 30, 30);
+
+                switch (tipo) {
+                    case PRODUTOS:
+                        // Caixa: retângulo + linha da tampa + divisão central
+                        g2.drawRect(x + 8, y + 9, 14, 13);
+                        g2.drawLine(x + 8, y + 14, x + 22, y + 14);
+                        g2.drawLine(x + 15, y + 9, x + 15, y + 14);
+                        break;
+
+                    case CLIENTES:
+                        // Pessoa: cabeça (círculo) + ombros (meio arco)
+                        g2.drawOval(x + 10, y + 6, 10, 10);
+                        g2.drawArc(x + 6, y + 16, 18, 10, 0, 180);
+                        break;
+
+                    default:
+                        // Vendas: linha de gráfico subindo
+                        g2.drawLine(x + 6, y + 20, x + 13, y + 11);
+                        g2.drawLine(x + 13, y + 11, x + 19, y + 16);
+                        g2.drawLine(x + 19, y + 16, x + 25, y + 7);
+                        break;
+                }
+            } finally {
+                g2.dispose(); // sempre libera o Graphics, mesmo se der erro
+            }
+        }
     }
 }

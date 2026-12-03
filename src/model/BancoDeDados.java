@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class BancoDeDados {
     public static Connection conectar() throws SQLException {
 
-        try {String url="jdbc:mysql://localhost:3306/";
+        try {String url="jdbc:mysql://localhost:3306/safelife";
             String user="root";
             String password="";
             return  DriverManager.getConnection(url,user,password);

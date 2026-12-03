@@ -16,7 +16,7 @@ public class Cliente {
     CONSTRAINT fk_cliente_gestor FOREIGN KEY (id_gestor) REFERENCES gestor (id_gestor)
             );**/
 
-    private String nome ,sobrenome,cpf,email,telefone;
+    private String nome,cpf,email,telefone;
 
 
     public String getNome() {
@@ -27,13 +27,7 @@ public class Cliente {
         this.nome = nome;
     }
 
-    public String getSobrenome() {
-        return sobrenome;
-    }
 
-    public void atualizacaoSobrenome(String sobrenome) {
-        this.sobrenome = sobrenome;
-    }
 
     public String getCpf() {
         return cpf;
@@ -60,9 +54,8 @@ public class Cliente {
     }
 
 
-    public void criarCliente(String nome, String sobrenome, String cpf, String email, String telefone, Date dt_nasc) {
+    public void criarCliente(String nome, String cpf, String email, String telefone) {
         this.nome = nome;
-        this.sobrenome = sobrenome;
         this.cpf = cpf;
         this.email = email;
         this.telefone = telefone;

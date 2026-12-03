@@ -11,23 +11,22 @@ public class Gestor {
      senha VARCHAR(255) NOT NULL
      );**/
 
-    private String nome,sobrenome,telefone,cpf,email,senha;
+    private String nome,telefone,cpf,email,senha;
 
 
-    public String getSobrenome() {
-        return sobrenome;
-    }
 
-    public void atualizacaoSobrenome(String sobrenome) {
-        this.sobrenome = sobrenome;
-    }
+
 
     public String getNome() {
         return nome;
     }
 
     public void atualizacaoNome(String nome) {
-        this.nome = nome;
+        if (!nome.isEmpty()){
+        this.nome = nome;}
+        else {
+            new IllegalArgumentException("Por favor adicionar o nome");
+        }
     }
 
     public String getTelefone() {
@@ -51,7 +50,9 @@ public class Gestor {
     }
 
     public void atualizacaoEmail(String email) {
-        this.email = email;
+        if (email.contains("@")){
+        this.email = email;}
+
     }
 
     public String getSenha() {
@@ -62,9 +63,9 @@ public class Gestor {
         this.senha = senha;
     }
 
-    public void criarGestor(String nome, String sobrenome, String telefone, String cpf, String email, String senha) {
+    public void criarGestor(String nome,  String telefone, String cpf, String email, String senha) {
         this.nome = nome;
-        this.sobrenome = sobrenome;
+
         this.telefone = telefone;
         this.cpf = cpf;
         this.email = email;

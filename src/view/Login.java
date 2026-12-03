@@ -67,13 +67,13 @@ ImageIcon logo1 =new ImageIcon(new ImageIcon("src/imagem/logo.jpeg").getImage().
     inputEmail.setBorder(null);
 
         JLabel tituloSenha=new JLabel("Senha");
-        tituloSenha.setBounds(40, 170, 700, 30);
+        tituloSenha.setBounds(40, 180, 700, 30);
         tituloSenha.setBackground(Color.BLACK);
         tituloSenha.setForeground(Color.WHITE);
         tituloSenha.setFont(new Font("Arial", Font.BOLD, 15));
 
         JPasswordField inputSenha = new JPasswordField();
-        inputSenha.setBounds(40,200,700,30);
+        inputSenha.setBounds(40,215,700,30);
         inputSenha.setSize(230,30);
         inputSenha.setBorder(null);
 
@@ -91,18 +91,45 @@ ImageIcon logo1 =new ImageIcon(new ImageIcon("src/imagem/logo.jpeg").getImage().
 
         mostrarSenha.setForeground(Color.BLACK);
         mostrarSenha.setBackground(Color.WHITE);
-        mostrarSenha.setBounds(270,200,700,30);
+        mostrarSenha.setBounds(270,215,700,30);
         mostrarSenha.setSize(90,30);
+
+      JLabel cadastrar =new JLabel("Cadastrar-se");
+      cadastrar.setForeground(new Color(0,125,0,255));
+      cadastrar.setFont(new Font("arial",Font.BOLD,15));
+      cadastrar.setBounds(40,275,350,30);
+      cadastrar.addMouseListener(new MouseAdapter() {
+          @Override
+          public void mouseClicked(MouseEvent e) {
+              super.mouseClicked(e);
+              if (e.getButton()==1){
+                  new CadastrarGestor();
+                  login.dispose();
+              }
+
+          }
+      });
 
         JLabel esqueciMinhaSenha =new JLabel("Esqueci minha senha");
         esqueciMinhaSenha.setForeground(new Color(0,125,0,255));
         esqueciMinhaSenha.setFont(new Font("arial",Font.BOLD,15));
-        esqueciMinhaSenha.setBounds(200,235,700,30);
+        esqueciMinhaSenha.setBounds(200,275,350,30);
+      esqueciMinhaSenha.addMouseListener(new MouseAdapter() {
+          @Override
+          public void mouseClicked(MouseEvent e) {
+              super.mouseClicked(e);
+              if (e.getButton()==1){
+                  new NovaSenha();
+                  login.dispose();
+              }
+
+          }
+      });
 
         JButton enviar=new JButton("Enviar");
         enviar.setForeground(Color.white);
         enviar.setBackground(Color.red);
-        enviar.setBounds(40,274,700,30);
+        enviar.setBounds(40,304,700,30);
         enviar.setSize(320,40);
         enviar.addActionListener(c->{
             if(inputSenha.getPassword().length!=0){
@@ -120,6 +147,7 @@ ImageIcon logo1 =new ImageIcon(new ImageIcon("src/imagem/logo.jpeg").getImage().
         painelInterno.add(inputSenha);
         painelInterno.add(mostrarSenha);
         painelInterno.add(enviar);
+        painelInterno.add(cadastrar);
         painelInterno.add(esqueciMinhaSenha);
 
 Timer timer=new Timer(1000,e->{

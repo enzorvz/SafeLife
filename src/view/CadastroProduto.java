@@ -1,11 +1,10 @@
 package view;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.Formatter;
+
 
 public class CadastroProduto extends Component {
    public static void main(String[] args) {
@@ -87,7 +86,8 @@ public class CadastroProduto extends Component {
 
         JMenuItem telasProdutos = new JMenuItem("Tela Produtos");
         telasProdutos.addActionListener(e->{
-            new HomeProduto();
+            TelaBase t = new TelaBase();
+             t.homenproduto();
             cadastroProduto.dispose();
         });
         produto.add(telasProdutos);
@@ -99,7 +99,7 @@ public class CadastroProduto extends Component {
         });
         produto.add(pedirResEstoque);
 
-        JLabel perfil = new JLabel("Perfil");
+        JLabel perfil = new JLabel(" Perfil");
         perfil.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
         perfil.setForeground(new Color(255,255,255,255));
         perfil.addMouseListener(new MouseAdapter() {
@@ -107,7 +107,8 @@ public class CadastroProduto extends Component {
             public void mouseClicked(MouseEvent e) {
                 if (e.getButton()==1){
 
-                    System.out.println("adicionar logica depois");
+                    new PerfilGestor().setVisible(true);
+                    cadastroProduto.dispose();
                 }}
         });
 
@@ -124,7 +125,8 @@ public class CadastroProduto extends Component {
 
         JMenuItem telasCliente = new JMenuItem("Tela Clientes");
         telasCliente.addActionListener(e->{
-            new HomeCliente();
+            TelaBase t = new TelaBase();
+           t.homencliente();;
             cadastroProduto.dispose();
         });
         clientes.add(telasCliente);
@@ -150,7 +152,8 @@ public class CadastroProduto extends Component {
         relatorio.add(relatorioProduto);
         JMenuItem relatoriotela = new JMenuItem("Tela Relatorio");
         relatoriotela.addActionListener(e->{
-            new HomeRelatorio();
+            TelaBase t = new TelaBase();
+           t.homenrelatorio();
             cadastroProduto.dispose();
         });
         relatorio.add(relatoriotela);
@@ -215,6 +218,28 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         painelcentralcentral.setBackground(new Color(53,53,53));
         codsku.setPreferredSize(new Dimension(200,20));
 
+        JPanel bordainputcodsku = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordainputcodsku.setLayout(new BorderLayout());
+        bordainputcodsku.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordainputcodsku.setOpaque(false);
+        bordainputcodsku.setBackground(Color.WHITE);
+        panelcentralcentralsuperioresquerdo.add(bordainputcodsku);
+
+
 
         JTextField inputcodsku = new JTextField() {
             @Override
@@ -232,12 +257,12 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         };
 
         inputcodsku.setOpaque(false);
-        inputcodsku.setBackground(Color.WHITE);
+        inputcodsku.setBackground(Color.BLACK);
         inputcodsku.setFont(new Font("Arial", Font.PLAIN, 15));
-        inputcodsku.setForeground(new Color(54, 54, 54));
+        inputcodsku.setForeground(Color.WHITE);
         inputcodsku.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
         inputcodsku.setPreferredSize(new Dimension(250, 30));
-        panelcentralcentralsuperioresquerdo.add(inputcodsku,BorderLayout.CENTER);
+        bordainputcodsku.add(inputcodsku,BorderLayout.CENTER);
 
 
 
@@ -253,6 +278,28 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         panelcentralcentralsuperiorcentral.add(nomeDoProduto,BorderLayout.NORTH);
         nomeDoProduto.setForeground(Color.white);
         nomeDoProduto.setPreferredSize(new Dimension(200,20));
+
+        JPanel bordanomeDoProduto = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordanomeDoProduto.setLayout(new BorderLayout());
+        bordanomeDoProduto.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordanomeDoProduto.setOpaque(false);
+        bordanomeDoProduto.setBackground(Color.WHITE);
+        panelcentralcentralsuperiorcentral.add(bordanomeDoProduto,BorderLayout.CENTER);
+
 
 
         JTextField inputnomeDoProduto = new JTextField() {
@@ -271,11 +318,11 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         };
 
         inputnomeDoProduto.setOpaque(false);
-        inputnomeDoProduto.setBackground(Color.WHITE);
+        inputnomeDoProduto.setBackground(Color.black);
         inputnomeDoProduto.setFont(new Font("Arial", Font.PLAIN, 15));
-        inputnomeDoProduto.setForeground(new Color(54, 54, 54));
+        inputnomeDoProduto.setForeground(Color.white);
         inputnomeDoProduto.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
-        panelcentralcentralsuperiorcentral.add(inputnomeDoProduto,BorderLayout.CENTER);
+        bordanomeDoProduto.add(inputnomeDoProduto,BorderLayout.CENTER);
 
         JPanel panelcentralcentralcentral =new JPanel();
         panelcentralcentralcentral.setLayout(new BorderLayout(20,20));
@@ -284,7 +331,7 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         painelcentralcentral.add(panelcentralcentralcentral,BorderLayout.CENTER);
 
 
-        JMenuBar panelcategoria =new JMenuBar();
+        JPanel panelcategoria =new JPanel();
         panelcategoria.setBackground(new Color(53,53,53));
         panelcategoria.setLayout(new BorderLayout());
         panelcategoria.setBorder(BorderFactory.createEmptyBorder(0,0,0,0));
@@ -294,6 +341,28 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         textocategoria.setText("Selecione a Categoria");
         textocategoria.setForeground(Color.WHITE);
         panelcategoria.add(textocategoria,BorderLayout.NORTH);
+
+
+        JMenuBar  bordaintensCategoria = new JMenuBar (){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordaintensCategoria.setLayout(new BorderLayout());
+        bordaintensCategoria.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordaintensCategoria.setOpaque(false);
+        bordaintensCategoria.setBackground(Color.WHITE);
+        panelcategoria.add(bordaintensCategoria,BorderLayout.CENTER);
 
         JMenu intensCategoria=new JMenu(){
             @Override
@@ -313,13 +382,26 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         intensCategoria.setOpaque(false);
         intensCategoria.setPreferredSize(new Dimension(intensCategoria.getWidth(),30));
         intensCategoria.setBorder(BorderFactory.createEmptyBorder(0,0,0,0));
-        intensCategoria.setBackground(Color.WHITE);
-        intensCategoria.setForeground(Color.BLACK);
-        panelcategoria.add(intensCategoria,BorderLayout.CENTER);
+        intensCategoria.setBackground(Color.black);
+        intensCategoria.setForeground(Color.white);
+        bordaintensCategoria.add(intensCategoria,BorderLayout.CENTER);
        
         JMenuItem i = new JMenuItem("exemplo a");
         i.addActionListener(e->intensCategoria.setText(i.getText()));
         intensCategoria.add(i);
+
+        JMenuItem inserirnatabelacategoria=new JMenuItem("add");
+        inserirnatabelacategoria.addActionListener(e->{
+            String add = JOptionPane.showInputDialog(null,"Nome da categoria a ser adicionado").toUpperCase().trim();
+        if (!add.isEmpty()) {
+            JMenuItem categorianew = new JMenuItem(add);
+          intensCategoria.setText(add);
+          categorianew.addActionListener(n->intensCategoria.setText(categorianew.getText()));
+            intensCategoria.add(categorianew,intensCategoria.getMenuComponentCount()-1);
+                  }
+
+        });
+        intensCategoria.add(inserirnatabelacategoria,intensCategoria.getMenuComponentCount());
 
         JPanel paineldescricaoeestoqueemin = new JPanel();
         paineldescricaoeestoqueemin.setBackground(new Color(53,53,53));
@@ -340,6 +422,26 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
 
         paineldescricao.add(textodescricao,BorderLayout.NORTH);
 
+        JPanel bordainputdescricao = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordainputdescricao.setLayout(new BorderLayout());
+        bordainputdescricao.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordainputdescricao.setOpaque(false);
+        bordainputdescricao.setBackground(Color.WHITE);
+        paineldescricao.add(bordainputdescricao,BorderLayout.CENTER);
 
         JTextArea inputdescricao = new JTextArea() {
             @Override
@@ -358,12 +460,22 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
 
         inputdescricao.setLineWrap(true);
         inputdescricao.setOpaque(false);
-        inputdescricao.setBackground(Color.WHITE);
+        inputdescricao.setBackground(Color.BLACK);
         inputdescricao.setFont(new Font("Arial", Font.PLAIN, 15));
-        inputdescricao.setForeground(new Color(54, 54, 54));
+        inputdescricao.setForeground(Color.white);
         inputdescricao.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
-        inputdescricao.setPreferredSize(new Dimension(250, 200));
-        paineldescricao.add(inputdescricao,BorderLayout.CENTER);
+        inputdescricao.setPreferredSize(new Dimension(250, 180));
+        bordainputdescricao.add(inputdescricao,BorderLayout.CENTER);
+        inputdescricao.setPreferredSize(new Dimension(250, Toolkit.getDefaultToolkit().getScreenSize().height - 800 + 180));
+
+        Timer t = new Timer(1000,e->{
+
+            inputdescricao.setPreferredSize(new Dimension( 250,  Toolkit.getDefaultToolkit().getScreenSize().height-800+180
+            ));
+
+
+            });
+        t.start();
 
         JPanel duasopcioens = new JPanel();
         paineldescricaoeestoqueemin.add(duasopcioens,BorderLayout.SOUTH);
@@ -387,6 +499,28 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         quantidadeDeEstoque.setBackground(new Color(53,53,53));
         quantidadeDeEstoque.setPreferredSize(new Dimension(200,20));
 
+        JPanel bordainputEstoqueminimo = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordainputEstoqueminimo.setLayout(new BorderLayout());
+        bordainputEstoqueminimo.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordainputEstoqueminimo.setOpaque(false);
+        bordainputEstoqueminimo.setBackground(Color.WHITE);
+        duasopcioens.add(bordainputEstoqueminimo,BorderLayout.CENTER);
+
+
         JFormattedTextField inputEstoqueminimo = new JFormattedTextField() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -402,14 +536,37 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
             }
         };
 
+
+
         inputEstoqueminimo.setOpaque(false);
-        inputEstoqueminimo.setBackground(Color.WHITE);
+        inputEstoqueminimo.setBackground(Color.BLACK);
         inputEstoqueminimo.setFont(new Font("Arial", Font.PLAIN, 15));
-        inputEstoqueminimo.setForeground(new Color(54, 54, 54));
+        inputEstoqueminimo.setForeground(Color.WHITE);
         inputEstoqueminimo.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
         inputEstoqueminimo.setPreferredSize(new Dimension(250, 30));
-        duasopcioens.add(inputEstoqueminimo,BorderLayout.CENTER);
+        bordainputEstoqueminimo.add(inputEstoqueminimo,BorderLayout.CENTER);
 
+
+        JPanel bordainputquantidadeDeEstoque = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordainputquantidadeDeEstoque.setLayout(new BorderLayout());
+        bordainputquantidadeDeEstoque.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordainputquantidadeDeEstoque.setOpaque(false);
+        bordainputquantidadeDeEstoque.setBackground(Color.WHITE);
+        duasopcioens.add(bordainputquantidadeDeEstoque,BorderLayout.CENTER);
 
         JFormattedTextField inputquantidadeDeEstoque = new JFormattedTextField() {
             @Override
@@ -427,12 +584,89 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         };
 
         inputquantidadeDeEstoque.setOpaque(false);
-        inputquantidadeDeEstoque.setBackground(Color.WHITE);
+        inputquantidadeDeEstoque.setBackground(Color.BLACK);
         inputquantidadeDeEstoque.setFont(new Font("Arial", Font.PLAIN, 15));
-        inputquantidadeDeEstoque.setForeground(new Color(54, 54, 54));
+        inputquantidadeDeEstoque.setForeground(Color.white);
         inputquantidadeDeEstoque.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
-        inputquantidadeDeEstoque.setPreferredSize(new Dimension(250, 30));
-        duasopcioens.add(inputquantidadeDeEstoque,BorderLayout.CENTER);
+
+        bordainputquantidadeDeEstoque.add(inputquantidadeDeEstoque,BorderLayout.CENTER);
+
+
+
+        JPanel duasbotao = new JPanel();
+        painelcentralcentral.add(duasbotao,BorderLayout.SOUTH);
+        duasbotao.setBackground(new Color(53,53,53));
+        duasbotao.setLayout(new GridLayout(1,2, 10,1));
+
+
+
+
+        JButton salvarproduto = new JButton("Salvar Produto") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        salvarproduto.setFont(new Font("Arial", Font.PLAIN, 15));
+        salvarproduto.setOpaque(false);
+        salvarproduto.setBackground(Color.red);
+        salvarproduto.setForeground(Color.WHITE);
+        salvarproduto.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
+        salvarproduto.setPreferredSize(new Dimension(250, 45));
+        duasbotao.add(salvarproduto,BorderLayout.CENTER);
+
+        JPanel bordacanselar = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+
+            }
+        };
+        bordacanselar.setLayout(new BorderLayout());
+        bordacanselar.setBorder(BorderFactory.createEmptyBorder(1,1,1,1));
+        bordacanselar.setOpaque(false);
+        bordacanselar.setBackground(Color.WHITE);
+        duasbotao.add(bordacanselar,BorderLayout.CENTER);
+
+        JButton canselar = new JButton("Cancelar") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        canselar.setFont(new Font("Arial", Font.PLAIN, 15));
+        canselar.setOpaque(false);
+
+        canselar.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
+        canselar.setPreferredSize(new Dimension(250, 45));
+        canselar.setBackground(Color.black);
+        canselar.setForeground(Color.WHITE);
+        bordacanselar.add(canselar,BorderLayout.CENTER);
+
 
 
 
@@ -458,7 +692,8 @@ painelCentralexterno.setBorder(BorderFactory.createEmptyBorder(0,50,50,50));
         rotbar.add(menuAjuda);
         cadastroProduto.setJMenuBar(rotbar);
         cadastroProduto.add(painelesquerdo,BorderLayout.WEST);
-        cadastroProduto.setVisible(true);cadastroProduto.add(painelCentralexterno);
+        cadastroProduto.setVisible(true);
+        cadastroProduto.add(painelCentralexterno);
 
     }
 }

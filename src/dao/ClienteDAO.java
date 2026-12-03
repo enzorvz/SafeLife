@@ -14,6 +14,11 @@ public class ClienteDAO {
 
     public void   criarCliente(Cliente c){
         String sql = "INSERT INTO cliente ()";
+        try {
+            conn.createStatement().execute(sql);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     };
 
 

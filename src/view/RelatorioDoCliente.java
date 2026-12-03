@@ -85,7 +85,8 @@ public class RelatorioDoCliente {
 
         JMenuItem telasProdutos = new JMenuItem("Tela Produtos");
         telasProdutos.addActionListener(e->{
-            new HomeProduto();
+            TelaBase t = new TelaBase();
+            t.homenproduto();
             relatorioDoCliente.dispose();
         });
         produto.add(telasProdutos);
@@ -97,15 +98,15 @@ public class RelatorioDoCliente {
         });
         produto.add(pedirResEstoque);
 
-        JLabel perfil = new JLabel("Perfil");
+        JLabel perfil = new JLabel(" Perfil");
         perfil.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
         perfil.setForeground(new Color(255,255,255,255));
         perfil.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getButton()==1){
-
-                    System.out.println("adicionar logica depois");
+                   new PerfilGestor().setVisible(true);
+                    relatorioDoCliente.dispose();
                 }}
         });
 
@@ -122,7 +123,8 @@ public class RelatorioDoCliente {
 
         JMenuItem telasCliente = new JMenuItem("Tela Clientes");
         telasCliente.addActionListener(e->{
-            new HomeCliente();
+            TelaBase t = new TelaBase();
+            t.homencliente();
             relatorioDoCliente.dispose();
         });
         clientes.add(telasCliente);
@@ -145,7 +147,8 @@ public class RelatorioDoCliente {
         relatorio.add(relatorioProduto);
         JMenuItem relatoriotela = new JMenuItem("Tela Relatorio");
         relatoriotela.addActionListener(e->{
-            new HomeRelatorio();
+            TelaBase t = new TelaBase();
+            t.homenrelatorio();
             relatorioDoCliente.dispose();
         });
         relatorio.add(relatoriotela);

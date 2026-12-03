@@ -67,7 +67,7 @@ public class Home {
         painelesquerdosuperior.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0, new Color(53, 53, 53)));
 
         painelesquerdosuperior.setBackground(new Color(53, 53, 53));
-        JLabel inicio = new JLabel("-> Inicio");
+        JLabel inicio = new JLabel(" Inicio");
 
         inicio.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
         inicio.setForeground(new Color(255,0,0,255));
@@ -85,7 +85,8 @@ public class Home {
 
         JMenuItem telasProdutos = new JMenuItem("Tela Produtos");
         telasProdutos.addActionListener(e->{
-            new HomeProduto();
+            TelaBase t = new TelaBase();
+             t.homenproduto();
           home.dispose();
         });
         produto.add(telasProdutos);
@@ -97,7 +98,7 @@ public class Home {
         });
         produto.add(pedirResEstoque);
 
-        JLabel perfil = new JLabel("Perfil");
+        JLabel perfil = new JLabel(" Perfil");
         perfil.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
         perfil.setForeground(new Color(255,255,255,255));
         perfil.addMouseListener(new MouseAdapter() {
@@ -105,7 +106,9 @@ public class Home {
             public void mouseClicked(MouseEvent e) {
                 if (e.getButton()==1){
 
-                    System.out.println("adicionar logica depois");
+                    new PerfilGestor().setVisible(true);
+                    home.dispose();
+
                 }}
         });
 
@@ -122,7 +125,8 @@ public class Home {
 
         JMenuItem telasCliente = new JMenuItem("Tela Clientes");
         telasCliente.addActionListener(e->{
-            new HomeCliente();
+            TelaBase t = new TelaBase();
+            t.homencliente();
             home.dispose();
         });
         clientes.add(telasCliente);
@@ -148,7 +152,8 @@ public class Home {
         relatorio.add(relatorioProduto);
         JMenuItem relatoriotela = new JMenuItem("Tela Relatorio");
         relatoriotela.addActionListener(e->{
-            new HomeRelatorio();
+            TelaBase t = new TelaBase();
+            t.homenrelatorio();
             home.dispose();
         });
         relatorio.add(relatoriotela);
@@ -187,7 +192,7 @@ public class Home {
 
        parteCentralsuperior.add(parteCentralsuperiorparteTexto,BorderLayout.NORTH);
 
-        JLabel descricaoTextopaingeral = new JLabel("Visão geral do estoque, vendas e clientes");
+        JLabel descricaoTextopaingeral = new JLabel("Visão geral do estoque");
         descricaoTextopaingeral.setBorder(BorderFactory.createEmptyBorder(0,30,20,0));
 
 
@@ -209,6 +214,7 @@ public class Home {
                 g2.fillRoundRect(0,0,getWidth(),getHeight(),30,30);
                 g2.dispose();
             }};
+
         painelgeralprodutoEstoque.setOpaque(false);
 
         painelgeralprodutoEstoque.setLayout(new BorderLayout());
@@ -366,7 +372,7 @@ public class Home {
                 g2.dispose();
             }
         };
-        infoalertaDeEstoqueBaixopartesuperior.setBackground(Color.WHITE);
+        infoalertaDeEstoqueBaixopartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeEstoqueBaixopartesuperior.setLayout(new GridLayout(3,1,0,1));
         infoalertaDeEstoqueBaixopartesuperior.setBorder(BorderFactory.createMatteBorder(1,0,0,0,new Color(53,53,53)));
         infoalertaDeEstoqueBaixopartesuperior.setOpaque(false);
@@ -377,7 +383,7 @@ public class Home {
         textouminfoalertaDeEstoqueBaixopartesuperior.setOpaque(true);
         textouminfoalertaDeEstoqueBaixopartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeEstoqueBaixopartesuperior.add(textouminfoalertaDeEstoqueBaixopartesuperior);
-
+        infoalertaDeEstoqueBaixopartesuperior.setBorder(BorderFactory.createMatteBorder(0,0,1,0,Color.WHITE));
 
 
         JLabel textouminfoalertaDeEstoqueBaixopartesuperiorp1= new JLabel(" informaçao so primeiro slote");
@@ -398,7 +404,8 @@ public class Home {
         textodoisinfoalertaDeEstoqueBaixopartesuperior.setOpaque(true);
         textodoisinfoalertaDeEstoqueBaixopartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeEstoqueBaixopartesuperior.add(textodoisinfoalertaDeEstoqueBaixopartesuperior);
-
+        textodoisinfoalertaDeEstoqueBaixopartesuperior.setBorder(BorderFactory.createMatteBorder(0,0,1,0,Color.WHITE));
+        ;
 
 
         JLabel textodoisinfoalertaDeEstoqueBaixopartesuperiorp1= new JLabel(" informaçao so dois slote");
@@ -419,6 +426,8 @@ public class Home {
         textoterceiroinfoalertaDeEstoqueBaixopartesuperior.setBackground(new Color(53,53,53));
         textoterceiroinfoalertaDeEstoqueBaixopartesuperior.setOpaque(true);
         infoalertaDeEstoqueBaixopartesuperior.add(textoterceiroinfoalertaDeEstoqueBaixopartesuperior);
+        textodoisinfoalertaDeEstoqueBaixopartesuperior.setBorder(BorderFactory.createMatteBorder(1,0,1,0,Color.WHITE));
+        ;
 
         JLabel textoterceiroinfoalertaDeEstoqueBaixopartesuperiorp1= new JLabel(" informaçao so terceiro slote");
         textoterceiroinfoalertaDeEstoqueBaixopartesuperior.add(textoterceiroinfoalertaDeEstoqueBaixopartesuperiorp1,BorderLayout.WEST);
@@ -450,6 +459,7 @@ public class Home {
         infoalertaDeEstoqueBaixo.add( infoalertaDeEstoqueBaixoparteinferior,BorderLayout.SOUTH);
        infoalertaDeEstoqueBaixoparteinferior.setBackground(new Color(53,53,53));
 
+
        JLabel maisestoquebaixo= new JLabel("Ver todos os produtos com estoque baixo");
        maisestoquebaixo.setForeground(Color.white);
         infoalertaDeEstoqueBaixoparteinferior.add(maisestoquebaixo);
@@ -462,8 +472,8 @@ public class Home {
         parteCentralcentradireita.setLayout(new BorderLayout());
         parteCentralcentradireita.setBorder(BorderFactory.createEmptyBorder(0,5,0,0));
 
-        JLabel ultimavanda = new JLabel("Ultimas Vendas");
-        ultimavanda.setForeground(Color.WHITE);
+        JLabel ultimavanda = new JLabel("Proxima Atualizaçoes");
+        ultimavanda.setForeground(new Color(53,53,53));
         ultimavanda.setFont(new Font("arial",Font.BOLD,15));
         parteCentralcentradireita.add(ultimavanda,BorderLayout.NORTH);
 
@@ -497,9 +507,9 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
                 g2.dispose();
             }
         };
-        infoalertaDeultimavandapartesuperior.setBackground(Color.WHITE);
+        infoalertaDeultimavandapartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeultimavandapartesuperior.setLayout(new GridLayout(3,1,0,1));
-        infoalertaDeultimavandapartesuperior.setBorder(BorderFactory.createMatteBorder(1,0,0,0,new Color(53,53,53)));
+
         infoalertaDeultimavandapartesuperior.setOpaque(false);
         infoalertaDeultimavanda.add(   infoalertaDeultimavandapartesuperior ,BorderLayout.CENTER);
 
@@ -508,6 +518,9 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         textouminfoalertaDeultimavandapartesuperior.setOpaque(true);
         textouminfoalertaDeultimavandapartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeultimavandapartesuperior.add(textouminfoalertaDeultimavandapartesuperior);
+        infoalertaDeultimavandapartesuperior.setBorder(BorderFactory.createMatteBorder(0,0,1,0,Color.WHITE));
+
+
 
         JLabel textouminfoalertaDeultimavandapartesuperiorp1= new JLabel(" informaçao so primeiro slote");
         textouminfoalertaDeultimavandapartesuperior.add(textouminfoalertaDeultimavandapartesuperiorp1,BorderLayout.WEST);
@@ -515,18 +528,18 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         textouminfoalertaDeultimavandapartesuperiorp1.setForeground(Color.WHITE);
         textouminfoalertaDeultimavandapartesuperiorp1.setBackground(new Color(53,53,53));
 
-        JLabel  textouminfoalertaDeultimavandapartesuperiorp2= new JLabel("+? un. ");
+        JLabel  textouminfoalertaDeultimavandapartesuperiorp2= new JLabel("?? ");
         textouminfoalertaDeultimavandapartesuperior.add( textouminfoalertaDeultimavandapartesuperiorp2,BorderLayout.EAST);
         textouminfoalertaDeultimavandapartesuperiorp2.setOpaque(true);
         textouminfoalertaDeultimavandapartesuperiorp2.setForeground(Color.green);
         textouminfoalertaDeultimavandapartesuperiorp2.setBackground(new Color(53,53,53));
-
 
         JLabel textodoisinfoalertaDeultimavandapartesuperior = new JLabel();
         textodoisinfoalertaDeultimavandapartesuperior.setLayout(new BorderLayout());
         textodoisinfoalertaDeultimavandapartesuperior.setOpaque(true);
         textodoisinfoalertaDeultimavandapartesuperior.setBackground(new Color(53,53,53));
         infoalertaDeultimavandapartesuperior.add(textodoisinfoalertaDeultimavandapartesuperior);
+        textodoisinfoalertaDeultimavandapartesuperior.setBorder(BorderFactory.createMatteBorder(1,0,1,0,Color.WHITE));
 
 
 
@@ -536,7 +549,7 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         textodoisinfoalertaDeultimavandapartesuperiorp1.setForeground(Color.WHITE);
         textodoisinfoalertaDeultimavandapartesuperiorp1.setBackground(new Color(53,53,53));
 
-        JLabel textodoisinfoalertaDeultimavandapartesuperiorp2= new JLabel("+? un. ");
+        JLabel textodoisinfoalertaDeultimavandapartesuperiorp2= new JLabel("?? ");
         textodoisinfoalertaDeultimavandapartesuperior.add(textodoisinfoalertaDeultimavandapartesuperiorp2,BorderLayout.EAST);
         textodoisinfoalertaDeultimavandapartesuperiorp2.setOpaque(true);
         textodoisinfoalertaDeultimavandapartesuperiorp2.setForeground(Color.green);
@@ -557,7 +570,7 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         textoterceiroinfoalertaDeultimavandapartesuperiorp1.setBackground(new Color(53,53,53));
 
 
-        JLabel textoterceiroinfoalertaDeultimavandapartesuperiorp2= new JLabel("+? un. ");
+        JLabel textoterceiroinfoalertaDeultimavandapartesuperiorp2= new JLabel("?? ");
         textoterceiroinfoalertaDeultimavandapartesuperior.add(textoterceiroinfoalertaDeultimavandapartesuperiorp2,BorderLayout.EAST);
         textoterceiroinfoalertaDeultimavandapartesuperiorp2.setOpaque(true);
         textoterceiroinfoalertaDeultimavandapartesuperiorp2.setForeground(Color.GREEN);
@@ -578,7 +591,7 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         infoalertaDeultimavanda.add( infoalertaDeultimavandaparteinferior,BorderLayout.SOUTH);
         infoalertaDeultimavandaparteinferior.setBackground(new Color(53,53,53));
 
-        JLabel ultimasvendas= new JLabel("Ver todas as ultimas vendas");
+        JLabel ultimasvendas= new JLabel("ainda nao disponivel");
         ultimasvendas.setForeground(Color.white);
         infoalertaDeultimavandaparteinferior.add(ultimasvendas);
 
@@ -648,7 +661,7 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
 
         JButton criarNovoProduto =new JButton("+Novo Produto");
         criarNovoProduto.addActionListener(e->{
-            new CadastroCliente();
+            new CadastroProduto();
             home.dispose();
         });
          criarNovoProduto.setBorder(null);
@@ -669,13 +682,9 @@ infoalertaDeultimavanda.setBackground(new Color(53,53,53));
         painelesquerdosuperior.add(perfil);
         painelesquerdosuperior.add(clientes);
         painelesquerdosuperior.add(relatorio);
-
-
-
-
-
         painelesquerdo.add(painelesquerdosuperior);
         painelesquerdo.add(painelesquerdoinferior);
+
         partedecimadalogo.add(   logo, BorderLayout.CENTER);
         partedecimadalogo.add(gestor,BorderLayout.EAST);
         home.add(rotbar);

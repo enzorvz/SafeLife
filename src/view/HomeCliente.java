@@ -1,175 +1,316 @@
 package view;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 
-public class HomeCliente {
-    public HomeCliente(){
+public class HomeCliente extends JPanel {
 
-        JFrame homeCliente =new JFrame("Tela do Cliente");
+    // Índices das colunas (evita usar números soltos no código)
+    private static final int COL_CODIGO = 0;
+    private static final int COL_CLIENTE = 1;
+    private static final int COL_SETOR = 2;
+    private static final int COL_CONTATO = 3;
+    private static final int COL_CADASTRO = 4;
+    private static final int COL_ACOES = 5;
 
-        //toolkit e basicamente para pegar as informaçao da interfase grafica
-        Dimension d =  Toolkit.getDefaultToolkit().getScreenSize();
-        homeCliente.setSize(d.width,d.height);
-        homeCliente.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        homeCliente.setLocationRelativeTo(null);
+    private static final String[] COLUNAS = {
+            "Código", "Cliente", "Setor", "Contato", "Cadastro", "Ações"
+    };
 
-        homeCliente.setLayout(new BorderLayout());
-        homeCliente.getContentPane().setBackground(Color.BLACK);
+    private static final String TODOS = "Todos os setores";
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    private final TelaBase app;
+    private final DefaultTableModel model;
+    private final JTable tabela;
+    private final TableRowSorter<DefaultTableModel> sorter;
+    private final JTextField busca;
+    private final JComboBox<String> cbSetor;
 
-        JMenuBar rotbar = new JMenuBar();
-        rotbar.setBackground(new Color(53, 53, 53));
-        rotbar.setPreferredSize(new Dimension(d.width,40).getSize());
-        rotbar.setBorder(BorderFactory.createEmptyBorder(0,20,0,0));
+    public HomeCliente(TelaBase app) {
+        this.app = app;
 
-        JMenu arquivo = new JMenu("Arquivo");
-        arquivo.setForeground(Color.WHITE);
-        arquivo.setFont(new Font("arial",Font.PLAIN,13));
+        setLayout(new BorderLayout());
+        setBackground(app.FUNDO);
+        setBorder(BorderFactory.createEmptyBorder(25, 28, 24, 28));
 
-        JMenu menuAjuda = new JMenu("Ajuda");
-        menuAjuda.setForeground(Color.WHITE);
-        menuAjuda.setFont(new Font("arial",Font.PLAIN,13));
+        // ===== Modelo (os dados da tabela) =====
+        // A data é um LocalDate de verdade, assim a ordenação respeita o calendário
+        // (como texto, "12/08" ficaria depois de "03/09")
+        model = new DefaultTableModel(COLUNAS, 0) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
 
+            @Override
+            public Class<?> getColumnClass(int coluna) {
+                if (coluna == COL_CADASTRO) return LocalDate.class;
+                return String.class;
+            }
+        };
 
-        JPanel partedecimadalogo=new JPanel();
-        partedecimadalogo.setPreferredSize(new Dimension(d.width, 50));
-        partedecimadalogo.setBackground(Color.BLACK);
-        partedecimadalogo.setLayout(new BorderLayout());
-        partedecimadalogo.setBorder(BorderFactory.createMatteBorder(0,0,1,0,new Color(53, 53, 53)));
+        adicionarCliente("CLI-0001", "ProtecMax Ltda", "Indústria",
+                "(11) 4002-8922", LocalDate.of(2026, 8, 12));
+        adicionarCliente("CLI-0002", "Construtora Alfa", "Construção Civil",
+                "(11) 3355-1120", LocalDate.of(2026, 9, 3));
+        adicionarCliente("CLI-0003", "Metalúrgica Sul", "Indústria",
+                "(11) 2988-4471", LocalDate.of(2026, 9, 15));
+        adicionarCliente("CLI-0004", "Obras & Cia", "Construção Civil",
+                "(11) 4433-2200", LocalDate.of(2026, 9, 18));
+        adicionarCliente("CLI-0005", "Vitória Segurança EPI", "Distribuidor",
+                "(11) 5511-9080", LocalDate.of(2026, 9, 19));
 
-        ImageIcon imagemlogo = new ImageIcon(new ImageIcon("src/imagem/logo2.jpeg")
-                .getImage().getScaledInstance(200,200,1));
-        JLabel logo = new JLabel(imagemlogo);
-        logo.setBorder(BorderFactory.createEmptyBorder(23,0,0,0));
+        // ===== Tabela =====
+        tabela = criarTabela();
+        sorter = new TableRowSorter<>(model);
+        tabela.setRowSorter(sorter);
 
+        // ===== Topo: título + botão de novo cliente =====
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        topo.add(app.titulo("Clientes", "64 clientes cadastrados"), BorderLayout.WEST);
 
-        JLabel gestor=new JLabel("Gestor: Admin");
-        gestor.setBorder(BorderFactory.createMatteBorder(0,0,0,20,Color.black));
+        JButton novo = app.vermelho("+ Novo Cliente");
+        novo.addActionListener(e -> abrirFormulario(-1));
+        topo.add(novo, BorderLayout.EAST);
+        add(topo, BorderLayout.NORTH);
 
-        JPanel painelesquerdo =new JPanel();
-        painelesquerdo.setBackground(new Color(53, 53, 53));
-        painelesquerdo.setPreferredSize(new Dimension(250,d.height));
-        painelesquerdo.setLayout(new GridLayout(2,1));
-        painelesquerdo.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0,new Color(53, 53, 53)));
-        JMenuBar painelesquerdosuperior =new JMenuBar();
-        painelesquerdosuperior.setLayout(new GridLayout(7,1));
+        // ===== Filtros: busca + setor =====
+        busca = app.campo("Buscar por nome ou código...");
+        busca.getDocument().addDocumentListener(new AoDigitar(this::aplicarFiltros));
 
-        painelesquerdosuperior.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0, new Color(53, 53, 53)));
+        cbSetor = new JComboBox<>(new String[]{
+                TODOS, "Indústria", "Construção Civil", "Distribuidor"
+        });
+        cbSetor.setBackground(app.PAINEL);
+        cbSetor.setForeground(app.TEXTO);
+        cbSetor.addActionListener(e -> aplicarFiltros());
 
-        painelesquerdosuperior.setBackground(new Color(53, 53, 53));
-        JLabel inicio = new JLabel("Inicio");
-        inicio.addMouseListener(new MouseAdapter() {
+        JPanel filtros = new JPanel(new BorderLayout(10, 0));
+        filtros.setOpaque(false);
+        filtros.add(busca, BorderLayout.CENTER);
+        filtros.add(cbSetor, BorderLayout.EAST);
+
+        // ===== Centro: filtros em cima, tabela embaixo =====
+        JPanel centro = new JPanel(new BorderLayout(0, 12));
+        centro.setOpaque(false);
+        centro.add(filtros, BorderLayout.NORTH);
+        centro.add(criarPainelTabela(), BorderLayout.CENTER);
+        add(centro, BorderLayout.CENTER);
+    }
+
+    // ================= DADOS =================
+
+    private void adicionarCliente(String codigo, String nome, String setor,
+                                  String contato, LocalDate cadastro) {
+        model.addRow(new Object[]{codigo, nome, setor, contato, cadastro, "Editar"});
+    }
+
+    // ================= TABELA =================
+
+    private JTable criarTabela() {
+        JTable t = new JTable(model);
+        t.setBackground(app.PAINEL);
+        t.setForeground(app.TEXTO);
+        t.setGridColor(new Color(43, 43, 43));
+        t.setSelectionBackground(new Color(65, 35, 35));
+        t.setSelectionForeground(Color.WHITE);
+        t.setRowHeight(38);
+        t.setFont(new Font("Arial", Font.PLAIN, 12));
+        t.setFillsViewportHeight(true);
+        t.setShowVerticalLines(false);
+
+        JTableHeader cabecalho = t.getTableHeader();
+        cabecalho.setBackground(new Color(28, 28, 28));
+        cabecalho.setForeground(app.CINZA);
+        cabecalho.setFont(new Font("Arial", Font.PLAIN, 11));
+        cabecalho.setPreferredSize(new Dimension(0, 34));
+        cabecalho.setReorderingAllowed(false);
+
+        // Data exibida no formato dd/MM/yyyy
+        t.getColumnModel().getColumn(COL_CADASTRO).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object valor) {
+                setText(valor instanceof LocalDate
+                        ? ((LocalDate) valor).format(DATA)
+                        : String.valueOf(valor));
+            }
+        });
+
+        // "Editar" com cara de link
+        t.getColumnModel().getColumn(COL_ACOES).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tb, Object valor,
+                                                           boolean sel, boolean foco,
+                                                           int linha, int coluna) {
+                super.getTableCellRendererComponent(tb, valor, sel, foco, linha, coluna);
+                if (!sel) setForeground(app.VERMELHO);
+                return this;
+            }
+        });
+
+        // Clique na coluna "Ações" abre a edição.
+        // A linha da tela muda quando filtra/ordena, então convertemos para a linha do modelo.
+        t.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getButton()==1){
-                    new Home();
-                    homeCliente.dispose();
-                     }}
-        });
-        inicio.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        inicio.setForeground(new Color(255,255,255,255));
+                int linhaTela = t.rowAtPoint(e.getPoint());
+                int colunaTela = t.columnAtPoint(e.getPoint());
+                if (linhaTela < 0 || colunaTela < 0) return;
 
-        JMenu produto = new JMenu("Produtos");
-        produto.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        produto.setForeground(new Color(255,255,255,255));
-
-        JMenuItem cadastrar = new JMenuItem("Cadastrar");
-        cadastrar.addActionListener(e->{
-            new CadastroProduto();
-            homeCliente.dispose();
-        });
-        produto.add(cadastrar);
-
-        JMenuItem telasProdutos = new JMenuItem("Tela Produtos");
-        telasProdutos.addActionListener(e->{
-            new HomeProduto();
-            homeCliente.dispose();
-        });
-        produto.add(telasProdutos);
-
-        JMenuItem pedirResEstoque = new JMenuItem("Pedir re-estoque");
-        pedirResEstoque.addActionListener(e->{
-            new ReEstoque();
-            homeCliente.dispose();
-        });
-        produto.add(pedirResEstoque);
-
-        JLabel perfil = new JLabel("Perfil");
-        perfil.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        perfil.setForeground(new Color(255,255,255,255));
-        perfil.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getButton()==1){
-
-                    System.out.println("adicionar logica depois");
-                }}
+                if (t.convertColumnIndexToModel(colunaTela) == COL_ACOES) {
+                    abrirFormulario(t.convertRowIndexToModel(linhaTela));
+                }
+            }
         });
 
-        JMenu clientes = new JMenu("->Clientes");
-        clientes.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        clientes.setForeground(new Color(255,0,0,255));
+        return t;
+    }
 
-        JMenuItem cadastrarCliente = new JMenuItem("Cadastrar");
-        cadastrarCliente.addActionListener(e->{
-            new CadastroCliente();
-            homeCliente.dispose();
-        });
-        clientes.add(cadastrarCliente);
+    // Cartão que envolve a tabela com scroll
+    private JPanel criarPainelTabela() {
+        JPanel painel = app.card();
+        painel.setLayout(new BorderLayout());
+        painel.setBorder(BorderFactory.createEmptyBorder(7, 7, 7, 7));
 
-        JMenuItem telasCliente = new JMenuItem("Tela Clientes");
-        telasCliente.setForeground(new Color(150,0,0,255));
-                clientes.add(telasCliente);
+        JScrollPane scroll = new JScrollPane(tabela);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(app.PAINEL);
 
+        painel.add(scroll, BorderLayout.CENTER);
+        return painel;
+    }
 
-        JMenu relatorio = new JMenu("Relatorio");
-        relatorio.setBorder(BorderFactory.createEmptyBorder(10,20,0,0));
-        relatorio.setForeground(new Color(255,255,255,255));
+    // ================= FILTROS =================
 
-        JMenuItem relatorioCliente = new JMenuItem("Clientes");
-        relatorioCliente.addActionListener(e->{
-            new RelatorioDoCliente();
-            homeCliente.dispose();
-        });
-        relatorio.add(relatorioCliente);
+    // Junta busca + setor em um único filtro (um não apaga o outro)
+    private void aplicarFiltros() {
+        List<RowFilter<DefaultTableModel, Integer>> filtros = new ArrayList<>();
 
-        JMenuItem relatorioProduto = new JMenuItem("Produtos");
-        relatorioProduto.addActionListener(e->{
-            new RelatorioDoProduto();
-            homeCliente.dispose();
-        });
-        relatorio.add(relatorioProduto);
+        // A busca olha só código e nome do cliente
+        String texto = busca.getText().trim();
+        if (!texto.isEmpty()) {
+            filtros.add(RowFilter.regexFilter(
+                    "(?i)" + Pattern.quote(texto), COL_CODIGO, COL_CLIENTE));
+        }
 
-        relatorio.add(relatorioProduto);
-        JMenuItem relatoriotela = new JMenuItem("Tela Relatorio");
-        relatoriotela.addActionListener(e->{
-            new HomeRelatorio();
-            homeCliente.dispose();
-        });
-        relatorio.add(relatoriotela);
-        JPanel painelesquerdoinferior =new JPanel();
-        painelesquerdoinferior.setBackground(new Color(53, 53, 53));
-        painelesquerdoinferior.setBorder( BorderFactory.createMatteBorder( 0, 0, 0, 0, new Color(53, 53, 53)));
+        String setor = (String) cbSetor.getSelectedItem();
+        if (setor != null && !setor.equals(TODOS)) {
+            filtros.add(RowFilter.regexFilter(
+                    "(?i)^" + Pattern.quote(setor) + "$", COL_SETOR));
+        }
 
-        painelesquerdosuperior.add(inicio);
-        painelesquerdosuperior.add(produto);
-        painelesquerdosuperior.add(perfil);
-        painelesquerdosuperior.add(clientes);
-        painelesquerdosuperior.add(relatorio);
+        if (filtros.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.andFilter(filtros));
+        }
+    }
 
-        painelesquerdo.add(painelesquerdosuperior);
-        painelesquerdo.add(painelesquerdoinferior);
-        partedecimadalogo.add(   logo, BorderLayout.CENTER);
-        partedecimadalogo.add(gestor,BorderLayout.EAST);
-        homeCliente.add(rotbar);
-        homeCliente.add(partedecimadalogo, BorderLayout.NORTH);
-        rotbar.add(arquivo);
-        rotbar.add(menuAjuda);
-        homeCliente.setJMenuBar(rotbar);
-        homeCliente.add(painelesquerdo,BorderLayout.WEST);
-        homeCliente.setVisible(true);
+    // ================= FORMULÁRIO (novo / editar) =================
+
+    // linhaModelo = -1 para cadastrar; senão, edita a linha informada
+    private void abrirFormulario(int linhaModelo) {
+        boolean edicao = linhaModelo >= 0;
+
+        JTextField nome = new JTextField();
+        JTextField setor = new JTextField();
+        JTextField contato = new JTextField();
+
+        if (edicao) {
+            nome.setText((String) model.getValueAt(linhaModelo, COL_CLIENTE));
+            setor.setText((String) model.getValueAt(linhaModelo, COL_SETOR));
+            contato.setText((String) model.getValueAt(linhaModelo, COL_CONTATO));
+        }
+
+        Object[] campos = {
+                "Nome do cliente:", nome,
+                "Setor:", setor,
+                "Contato (com DDD):", contato
+        };
+        String titulo = edicao ? "Editar Cliente" : "Novo Cliente";
+
+        // Repete até os dados serem válidos ou o usuário cancelar
+        while (true) {
+            int resposta = JOptionPane.showConfirmDialog(
+                    app, campos, titulo, JOptionPane.OK_CANCEL_OPTION);
+            if (resposta != JOptionPane.OK_OPTION) return;
+
+            String n = nome.getText().trim();
+            String s = setor.getText().trim();
+            String c = contato.getText().trim();
+
+            if (n.isEmpty() || s.isEmpty() || c.isEmpty()) {
+                JOptionPane.showMessageDialog(app, "Preencha nome, setor e contato.");
+                continue;
+            }
+
+            // Telefone com DDD tem 10 ou 11 dígitos
+            int digitos = c.replaceAll("\\D", "").length();
+            if (digitos < 10 || digitos > 11) {
+                JOptionPane.showMessageDialog(app,
+                        "Contato inválido. Informe o telefone com DDD.");
+                continue;
+            }
+
+            if (edicao) {
+                model.setValueAt(n, linhaModelo, COL_CLIENTE);
+                model.setValueAt(s, linhaModelo, COL_SETOR);
+                model.setValueAt(c, linhaModelo, COL_CONTATO);
+            } else {
+                // Cliente novo recebe a data de hoje (e não o texto "Hoje")
+                adicionarCliente(String.format("CLI-%04d", model.getRowCount() + 1),
+                        n, s, c, LocalDate.now());
+            }
+
+            garantirSetor(s);
+            return;
+        }
+    }
+
+    // Se o setor é novo, adiciona no filtro de setores
+    private void garantirSetor(String setor) {
+        for (int i = 0; i < cbSetor.getItemCount(); i++) {
+            if (cbSetor.getItemAt(i).equalsIgnoreCase(setor)) return;
+        }
+        cbSetor.addItem(setor);
+    }
+
+    // Avisa a tela sempre que o texto da busca muda
+    private static class AoDigitar implements DocumentListener {
+        private final Runnable acao;
+
+        AoDigitar(Runnable acao) {
+            this.acao = acao;
+        }
+
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            acao.run();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            acao.run();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            acao.run();
+        }
     }
 }
